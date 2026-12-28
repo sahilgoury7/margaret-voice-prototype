@@ -32,3 +32,6 @@ Thumbs.db
 *.mp3
 *.webm
 *.log
+
+# Personal notes (keep local only, never push)
+docs/DEMO_VIDEO_SCRIPT.md

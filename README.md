@@ -4,6 +4,11 @@ A simple, privacy-safe voice training web prototype where healthcare students pr
 
 > **Privacy & Fictional Data Notice:** Margaret, Willowbrook Care Home, and Dr. Sarah Collins (`trainer@gemini-edu-sim.example`) are **100% fictional**. Sessions live strictly in RAM (no database, no audio saved to disk) and can be deleted anytime via **Clear Session & Delete Memory**. Use no real student or resident data.
 
+## Live Demo
+
+- **Web App (Streamlit):** https://margaret-voice-prototypegit-jupguvexcn26qzp5tknmme.streamlit.app/
+- **Backend API (Render):** https://margaret-voice-prototype.onrender.com/api/health *(Note: Free tier may take ~30–50s to wake after idle time.)*
+
 ---
 
 ## Features Mapped to Assignment Requirements
@@ -49,8 +54,7 @@ margaret-voice-prototype/
 ├── streamlit_app.py         # Voice-first Streamlit frontend
 ├── tests/test_core.py       # pytest unit & API tests
 ├── docs/
-│   ├── ONE_PAGE_NOTE.md     # Design choices, limitations, cost/session, next steps
-│   └── DEMO_VIDEO_SCRIPT.md # 3-minute recording guide
+│   └── ONE_PAGE_NOTE.md     # Design choices, limitations, cost/session, next steps
 ├── .env.example             # Safe configuration template
 ├── .gitignore               # Ignores .env, caches, audio files
 ├── pytest.ini
@@ -115,4 +119,3 @@ pytest -v
 ## Submission Docs
 
 - **One-Page Note:** [docs/ONE_PAGE_NOTE.md](docs/ONE_PAGE_NOTE.md)
-- **3-Minute Demo Video Script:** [docs/DEMO_VIDEO_SCRIPT.md](docs/DEMO_VIDEO_SCRIPT.md)
