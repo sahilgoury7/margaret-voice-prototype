@@ -4,8 +4,9 @@ Supports DISTINCT voices for:
 - 'margaret': warm, mature, calm elderly resident voice
 - 'support':  clear, neutral, calm clinical trainer/support voice
 
-Primary: Deepgram Aura-2 / Aura (models configured in .env).
-Fallback: Sarvam bulbul:v3 (with target_language_code from .env).
+Primary: Edge Neural TTS (free, ~1.2s, British Margaret + distinct Support voice).
+Fallback #1: Deepgram Aura-2 / Aura (models configured in .env).
+Fallback #2: Sarvam bulbul:v3 (with target_language_code from .env).
 """
 
 from __future__ import annotations
@@ -138,8 +139,42 @@ class SarvamTTS:
         )
 
 
+class EdgeTTS:
+    """Fast free neural TTS using edge-tts with distinct Margaret vs Support voices."""
+
+    def __init__(
+        self,
+        margaret_voice: str,
+        margaret_rate: str,
+        support_voice: str,
+        support_rate: str,
+    ) -> None:
+        self._voices: dict[VoicePersona, tuple[str, str]] = {
+            "margaret": (margaret_voice, margaret_rate),
+            "support": (support_voice, support_rate),
+        }
+
+    async def synthesize(self, text: str, persona: VoicePersona) -> tuple[str, str, str, str]:
+        import edge_tts
+
+        voice, rate = self._voices[persona]
+        communicator = edge_tts.Communicate(text=text, voice=voice, rate=rate)
+        audio_chunks = bytearray()
+        async for chunk in communicator.stream():
+            if chunk.get("type") == "audio":
+                audio_chunks.extend(chunk["data"])
+        if not audio_chunks:
+            raise RuntimeError(f"edge-tts returned empty audio for voice {voice}.")
+        return (
+            base64.b64encode(bytes(audio_chunks)).decode("ascii"),
+            "audio/mpeg",
+            "edge-tts",
+            voice,
+        )
+
+
 class FallbackTTS:
-    def __init__(self, providers: list[DeepgramTTS | SarvamTTS]) -> None:
+    def __init__(self, providers: list[EdgeTTS | DeepgramTTS | SarvamTTS]) -> None:
         self._providers = providers
 
     async def synthesize(
@@ -160,6 +195,12 @@ class FallbackTTS:
 
 
 def build_tts(settings: Settings) -> FallbackTTS:
+    edge = EdgeTTS(
+        margaret_voice=settings.edge_margaret_voice,
+        margaret_rate=settings.edge_margaret_rate,
+        support_voice=settings.edge_support_voice,
+        support_rate=settings.edge_support_rate,
+    )
     deepgram = (
         DeepgramTTS(
             api_key=settings.deepgram_api_key,
@@ -185,5 +226,10 @@ def build_tts(settings: Settings) -> FallbackTTS:
         else None
     )
 
-    ordered = [sarvam, deepgram] if settings.tts_provider == "sarvam" else [deepgram, sarvam]
+    if settings.tts_provider == "deepgram":
+        ordered = [deepgram, edge, sarvam]
+    elif settings.tts_provider == "sarvam":
+        ordered = [sarvam, edge, deepgram]
+    else:
+        ordered = [edge, deepgram, sarvam]
     return FallbackTTS([p for p in ordered if p is not None])

@@ -40,6 +40,10 @@ class Settings:
 
     # TTS settings
     tts_provider: str
+    edge_margaret_voice: str
+    edge_margaret_rate: str
+    edge_support_voice: str
+    edge_support_rate: str
     deepgram_margaret_voice: str
     deepgram_support_voice: str
     deepgram_tts_fallback_margaret: str
@@ -80,7 +84,11 @@ def get_settings() -> Settings:
         deepgram_api_key=os.getenv("DEEPGRAM_API_KEY", "").strip(),
         deepgram_stt_model=os.getenv("DEEPGRAM_STT_MODEL", "nova-3").strip(),
         groq_stt_model=os.getenv("GROQ_STT_MODEL", "whisper-large-v3-turbo").strip(),
-        tts_provider=os.getenv("TTS_PROVIDER", "deepgram").strip().lower(),
+        tts_provider=os.getenv("TTS_PROVIDER", "edge").strip().lower(),
+        edge_margaret_voice=os.getenv("EDGE_MARGARET_VOICE", "en-GB-SoniaNeural").strip(),
+        edge_margaret_rate=os.getenv("EDGE_MARGARET_RATE", "-10%").strip(),
+        edge_support_voice=os.getenv("EDGE_SUPPORT_VOICE", "en-US-AriaNeural").strip(),
+        edge_support_rate=os.getenv("EDGE_SUPPORT_RATE", "+0%").strip(),
         deepgram_margaret_voice=os.getenv("DEEPGRAM_MARGARET_VOICE", "aura-2-athena-en").strip(),
         deepgram_support_voice=os.getenv("DEEPGRAM_SUPPORT_VOICE", "aura-2-thalia-en").strip(),
         deepgram_tts_fallback_margaret=os.getenv(

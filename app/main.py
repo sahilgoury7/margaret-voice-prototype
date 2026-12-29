@@ -362,8 +362,20 @@ async def health() -> HealthResponse:
         defaults={
             "stt_primary": settings.stt_provider,
             "tts_primary": settings.tts_provider,
-            "margaret_voice": settings.deepgram_margaret_voice,
-            "support_voice": settings.deepgram_support_voice,
+            "margaret_voice": (
+                settings.edge_margaret_voice
+                if settings.tts_provider == "edge"
+                else settings.sarvam_margaret_speaker
+                if settings.tts_provider == "sarvam"
+                else settings.deepgram_margaret_voice
+            ),
+            "support_voice": (
+                settings.edge_support_voice
+                if settings.tts_provider == "edge"
+                else settings.sarvam_support_speaker
+                if settings.tts_provider == "sarvam"
+                else settings.deepgram_support_voice
+            ),
             "noise_reduction": str(settings.enable_noise_reduction).lower(),
         },
     )
