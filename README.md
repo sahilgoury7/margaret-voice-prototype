@@ -6,6 +6,7 @@ A simple, privacy-safe voice training web prototype where healthcare students pr
 
 ## Live Demo
 
+- **3-Minute Demo Video (YouTube Unlisted):** https://youtu.be/MtjjKirr690
 - **Web App (Streamlit):** https://margaret-voice-prototypegit-jupguvexcn26qzp5tknmme.streamlit.app/
 - **Backend API (Render):** https://margaret-voice-prototype.onrender.com/api/health *(Note: Free tier may take ~30–50s to wake after idle time.)*
 
@@ -15,7 +16,7 @@ A simple, privacy-safe voice training web prototype where healthcare students pr
 
 | Requirement | Implementation |
 |---|---|
-| **Voice input & voice reply** | Streamlit `st.audio_input()` → FastAPI DSP noise cleanup → **Deepgram `nova-3`** STT (fallback: Groq Whisper) → **Deepgram Aura-2** TTS (`st.audio` autoplay; fallback: Sarvam `bulbul:v3`). Optional text-input fallback included. |
+| **Voice input & voice reply** | Streamlit `st.audio_input()` → FastAPI DSP noise cleanup → **Deepgram `nova-3`** STT (fallback: Groq Whisper) → **`edge-tts`** dual-voice neural TTS (`st.audio` autoplay; fallback: **Deepgram Aura-2 → Sarvam `bulbul:v3`**). Optional text-input fallback included. |
 | **In-character persona + memory** | Structured Margaret persona card + full turn history + per-session extracted memory facts (promises, preferences, worries). |
 | **Rushed vs. patient adaptation** | Server-side Turn Analyzer computes `tone_label`, `trust_delta`, consent/dignity signals, and updates `comfort_level` (`0–10`, starting at `3/10`). |
 | **Distress safety step-out** | 2-layer guardrail (deterministic crisis cues + LLM classifier) runs *before* Margaret speaks. On genuine student distress, pauses into `support_pause`, switches to a **distinct calm voice**, and directs the student to the fictional trainer. |
@@ -36,7 +37,7 @@ FastAPI Backend (app/main.py)
    ├── safety.py          (Layer-1 regex + Layer-2 LLM distress check)
    ├── llm.py             (build_llm: Groq -> Gemini fallback; prod OpenAI ready)
    ├── session_store.py   (in-memory state, comfort 0-10, memory facts, quote check)
-   └── tts.py             (build_tts: Deepgram Aura-2 dual voices -> Sarvam bulbul:v3)
+   └── tts.py             (build_tts: edge-tts dual voices -> Deepgram Aura-2 -> Sarvam bulbul:v3)
 ```
 
 ---
